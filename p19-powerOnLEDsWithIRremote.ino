@@ -15,6 +15,9 @@ LiquidCrystal_I2C lcd(0x27,16,2);
 int LEDsArray[LED_ARRAY_SIZE] = {RED_LED_PIN, YELLOW_LED_PIN, GREEN_LED_PIN};
 int LEDStatesArray[LED_ARRAY_SIZE] = {LOW, LOW, LOW};
 
+unsigned long lastTimeButtonWasPressed;
+int buttonPressDelay = 100;
+
 void initLEDModes() {
   for(int i = 0; i < LED_ARRAY_SIZE; i++) {
     pinMode(LEDsArray[i], OUTPUT);
@@ -66,24 +69,28 @@ void setup() {
 }
 
 void loop() {
-  if(IrReceiver.decode()) {
-    int command = IrReceiver.decodedIRData.command;
+  unsigned long timeNow = millis();
+  if(timeNow - lastTimeButtonWasPressed > buttonPressDelay) {
+    lastTimeButtonWasPressed = timeNow;
+    if(IrReceiver.decode()) {
+      int command = IrReceiver.decodedIRData.command;
 
-    if(command == CLEAR_PIN) {
-      turnOffAllLEDs();
-      setLCDMessage(command);
-    } else if(command == BUTTON_PIN_1) {
-      toggleLEDFromIndex(0);
-      setLCDMessage(command);
-    } else if(command == BUTTON_PIN_2) {
-      toggleLEDFromIndex(1);
-      setLCDMessage(command);
-    } else if(command == BUTTON_PIN_3) {
-      toggleLEDFromIndex(2);
-      setLCDMessage(command);
-    } else {
-      setLCDMessage(command);
+      if(command == CLEAR_PIN) {
+        turnOffAllLEDs();
+        setLCDMessage(command);
+      } else if(command == BUTTON_PIN_1) {
+        toggleLEDFromIndex(0);
+        setLCDMessage(command);
+      } else if(command == BUTTON_PIN_2) {
+        toggleLEDFromIndex(1);
+        setLCDMessage(command);
+      } else if(command == BUTTON_PIN_3) {
+        toggleLEDFromIndex(2);
+        setLCDMessage(command);
+      } else {
+        setLCDMessage(command);
+      }
+      IrReceiver.resume();
     }
-    IrReceiver.resume();
   }
 }
