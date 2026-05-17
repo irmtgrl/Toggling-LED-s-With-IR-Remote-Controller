@@ -36,10 +36,31 @@ void toggleLEDFromIndex(int index) {
   digitalWrite(LEDsArray[index], LEDStatesArray[index]);
 }
 
+void setLCDMessage(int command) {
+  lcd.clear();
+  lcd.setCursor(0,0);
+  switch (command) {
+    case BUTTON_PIN_1: {
+      lcd.print("Toggle LED nr1");
+      break;
+    } case BUTTON_PIN_2: {
+      lcd.print("Toggle LED nr2");
+      break;
+    } case BUTTON_PIN_3: {
+      lcd.print("Toggle LED nr3");
+      break;
+    } case CLEAR_PIN: {
+      lcd.print("Turning off all!");
+    } default: {
+      lcd.print("No LED for BTN");
+    }
+  }
+}
+
 void setup() {
   Serial.begin(115200);
   IrReceiver.begin(IR_REMOTE_PIN, ENABLE_LED_FEEDBACK);
-  lcd.begin();
+  lcd.init();
   lcd.backlight();
   initLEDModes();
 }
@@ -50,58 +71,19 @@ void loop() {
 
     if(command == CLEAR_PIN) {
       turnOffAllLEDs();
+      setLCDMessage(command);
     } else if(command == BUTTON_PIN_1) {
       toggleLEDFromIndex(0);
+      setLCDMessage(command);
     } else if(command == BUTTON_PIN_2) {
       toggleLEDFromIndex(1);
+      setLCDMessage(command);
     } else if(command == BUTTON_PIN_3) {
       toggleLEDFromIndex(2);
+      setLCDMessage(command);
     } else {
-      Serial.println("no LED for this buttonnx");
+      setLCDMessage(command);
     }
     IrReceiver.resume();
   }
 }
-
-// --------------------------------------------------------------------------------------------------------
-// MY VERSION - WITHOUT STATES ANND TOGGLING FROM INDEX
-
-// LiquidCrystal_I2C lcd(0x27,16,2);
-// int LEDsArray[LED_ARRAY_SIZE] = {RED_LED_PIN, YELLOW_LED_PIN, GREEN_LED_PIN};
-
-// void turnOffAllLEDs() {
-//   for(int i = 0; i < LED_ARRAY_SIZE; i++) {
-//     digitalWrite(LEDsArray[i], LOW);
-//   }
-// }
-
-// void setup() {
-//   Serial.begin(115200);
-//   IrReceiver.begin(IR_REMOTE_PIN, ENABLE_LED_FEEDBACK);
-
-//   pinMode(RED_LED_PIN, OUTPUT);
-//   pinMode(GREEN_LED_PIN, OUTPUT);
-//   pinMode(YELLOW_LED_PIN, OUTPUT);
-// }
-
-// void loop() {
-//   if(IrReceiver.decode()) {
-//     int command = IrReceiver.decodedIRData.command;
-
-//     if(command == CLEAR_PIN) {
-//       turnOffAllLEDs();
-//     } else if(command == BUTTON_PIN_1) {
-//       turnOffAllLEDs();
-//       digitalWrite(RED_LED_PIN, HIGH);
-//     } else if(command == BUTTON_PIN_2) {
-//       turnOffAllLEDs();
-//       digitalWrite(YELLOW_LED_PIN, HIGH);
-//     } else if(command == BUTTON_PIN_3) {
-//       turnOffAllLEDs();
-//       digitalWrite(GREEN_LED_PIN, HIGH);
-//     } else {
-//       Serial.println("no LED for this buttonnnn");
-//     }
-//     IrReceiver.resume();
-//   }
-// }
